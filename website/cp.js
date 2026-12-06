@@ -4,6 +4,14 @@ const UNDER18 = 'https://youtu.be/lXUG-VRBryY';
 const BASE = window.CP_BASE || '';
 const KEY = 'cp_age_ok';
 
+
+/* ---------- 預覽模式：站內連結保留 preview_theme_id ---------- */
+const pv = new URLSearchParams(location.search).get('preview_theme_id');
+if (pv) document.querySelectorAll('a[href]').forEach(a => {
+  try { const u = new URL(a.getAttribute('href'), location.href);
+    if (u.host === location.host) { u.searchParams.set('preview_theme_id', pv); a.href = u.pathname + u.search + u.hash; } } catch (e) {}
+});
+
 /* ---------- 18 歲確認 ---------- */
 const age = document.getElementById('age');
 let ok = false;
