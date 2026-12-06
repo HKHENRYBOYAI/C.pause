@@ -135,3 +135,5 @@ body.coast .ft{background:var(--pc-red);color:#F7E9E6}
 .fpin .lb{fill:var(--pc-ink);font-size:24px;paint-order:stroke;stroke:#FBF6EE;stroke-width:8px;stroke-linejoin:round}
 .fpin:hover circle,.fpin.on circle,.fpin:focus circle{fill:var(--pc-ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Muse base.css 會把空的 div 藏起來（div:empty{display:none}），背景圖區塊要強制顯示 */
+.coastcard .ph:empty,.sh .pic:empty,.pins:empty,.s3d:empty{display:block}
