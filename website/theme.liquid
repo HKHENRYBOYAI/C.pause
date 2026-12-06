@@ -18,7 +18,7 @@
   {% endif %}
   {{ 'storefront.js' | global_asset_url | script_tag }}
   {{ 'base.css' | asset_url | stylesheet_tag }}
-  {% assign cpb = 'https://cdn.jsdelivr.net/gh/HKHENRYBOYAI/C.pause@c4002b4e16a128fda134e45d502e0f7d446f061f/website/' %}
+  {% assign cpb = 'https://cdn.jsdelivr.net/gh/HKHENRYBOYAI/C.pause@PENDING/website/' %}
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ cpb }}cp.css">
@@ -45,7 +45,7 @@
 <small>禁止酒駕　飲酒過量，有害健康</small></div></div>
 <header class="hd"><div class="wrap">
 {% if cpp == 'coast' or cpp == 'map' %}<a class="logo" href="/"><img src="{{ cpb }}assets/logo-pricklycoast.png" alt="">海邊有刺</a>
-{% else %}<a class="logo" href="/"><img src="{{ cpb }}assets/logo-cpause.png" alt="">刺日談</a>{% endif %}
+{% else %}<a class="logo" href="/"><img src="{{ cpb }}assets/logo-cpause.png" alt="">刺日談 C.Pause</a>{% endif %}
 <nav class="nav" aria-label="主選單"><a href="/"{% if cpp == 'home' %} aria-current="page"{% endif %}>首頁</a><a href="/pages/%E9%97%9C%E6%96%BC%E5%88%BA%E6%97%A5%E8%AB%87"{% if cpp == 'story' %} aria-current="page"{% endif %}>品牌故事</a><a href="/pages/%E4%BB%99%E4%BA%BA%E6%8E%8C%E9%85%92%E7%B3%BB%E5%88%97"{% if cpp == 'products' %} aria-current="page"{% endif %}>產品</a><a href="/pages/%E6%B5%B7%E9%82%8A%E6%9C%89%E5%88%BA"{% if cpp == 'coast' %} aria-current="page"{% endif %}>海邊有刺</a><a href="/pages/%E5%9C%92%E5%8D%80%E5%9C%B0%E5%9C%96"{% if cpp == 'map' %} aria-current="page"{% endif %}>園區地圖</a></nav></div></header>
 <main id="MainContent" class="content-for-layout focus-none" role="main" tabindex="-1">
 {% app_snippet 'global/content_top' %}
@@ -266,7 +266,6 @@
     <p class="kicker">海邊食堂 SEASIDE KITCHEN</p>
     <h2>菜單</h2>
     <div class="menuimg"><img src="{{ cpb }}assets/menu.jpg" alt="海邊食堂完整菜單" loading="lazy"></div>
-    <p class="hint">現場可以掃 QR Code 點餐，免排隊。</p>
   </div>
 </section>
 
@@ -338,7 +337,7 @@ document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', (
 <section class="band" style="padding-top:0">
   <div class="wrap mapgrid">
     <div>
-      <div class="s3dwrap"><div class="s3d" id="park"><div class="load">3D 園區載入中…</div></div><p class="hint">單指（滑鼠左鍵）拖曳移動畫面；雙指（滑鼠右鍵）旋轉，滾輪或雙指縮放。下方 ‹ › 也可以左右移動，⟲ 回到中心。</p></div>
+      <div class="s3dwrap"><div class="s3d" id="park"><div class="load">3D 園區載入中…</div></div></div>
       <div class="flatwrap" hidden id="flat"></div>
     </div>
     <aside>

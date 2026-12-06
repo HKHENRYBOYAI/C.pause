@@ -193,7 +193,7 @@ function car(x, z, r, mat) {
 export function mountPark(el, { mode = 'park', onSelect = () => {} } = {}) {
   const trucks = mode === 'trucks';
   const scene = new THREE.Scene();
-  const bg = new THREE.Color('#F4ECDF'); scene.background = bg; scene.fog = new THREE.Fog(bg, trucks ? 9 : 16, trucks ? 18 : 34);
+  const bg = new THREE.Color(trucks ? '#D6E8EF' : '#F4ECDF'); scene.background = bg; scene.fog = new THREE.Fog(bg, trucks ? 16 : 16, trucks ? 46 : 34);
   const camera = new THREE.PerspectiveCamera(trucks ? 36 : 40, 1, .1, 120);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -211,6 +211,19 @@ export function mountPark(el, { mode = 'park', onSelect = () => {} } = {}) {
   if (trucks) {
     const pave = new THREE.Mesh(new THREE.CircleGeometry(3.4, 48), M('#DCC9AF')); pave.rotation.x = -Math.PI / 2; pave.receiveShadow = true; scene.add(pave);
     const sand = new THREE.Mesh(new THREE.CircleGeometry(9, 48), MAT.gravel); sand.rotation.x = -Math.PI / 2; sand.position.y = -.01; sand.receiveShadow = true; scene.add(sand);
+    // 海：沙灘後面一整片海，海浪白線
+    const beach = new THREE.Mesh(new THREE.PlaneGeometry(80, 6), M('#5E5A55')); beach.rotation.x = -Math.PI / 2; beach.position.set(0, -.03, -7.5); scene.add(beach);
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(120, 60), new THREE.MeshStandardMaterial({ color: '#2C78B4', roughness: .35, metalness: .1 }));
+    sea.rotation.x = -Math.PI / 2; sea.position.set(0, -.04, -40); scene.add(sea);
+    const foam = [];
+    for (let i = 0; i < 3; i++) { const f = new THREE.Mesh(new THREE.PlaneGeometry(80, .12), new THREE.MeshBasicMaterial({ color: '#F4F8FA', transparent: true, opacity: .85 })); f.rotation.x = -Math.PI / 2; f.position.set(0, -.02, -10.6 - i * .9); scene.add(f); foam.push(f); }
+    scene.userData.foam = foam;
+    // 仙人掌圍著餐車
+    for (let i = 0; i < 90; i++) {
+      const a = rnd() * Math.PI * 2, r = 3.3 + rnd() * 2.6, x = Math.cos(a) * r, z = Math.sin(a) * r * .75 - .3;
+      if (z < -4.6 || (z > 2.2 && Math.abs(x) < 2.6)) continue;
+      const c = cactus(.9 + rnd() * .9); c.position.set(x, 0, z); c.rotation.y = rnd() * 6; scene.add(c);
+    }
     const t1 = airstream(); t1.position.set(-1.05, 0, 0); t1.rotation.y = .18; scene.add(t1); tag(t1, 'truck1'); anchors.truck1 = [-1.05, 0];
     const t2 = horsebox(); t2.position.set(1.1, 0, -.1); t2.rotation.y = -.2; scene.add(t2); tag(t2, 'truck2'); anchors.truck2 = [1.1, -.1];
     [[-2.6, -1.2], [2.7, -1.3], [-.1, -1.9], [3.2, .9], [-3.1, .8]].forEach(([x, z]) => { const p = palm(); p.position.set(x, 0, z); scene.add(p); });
@@ -280,7 +293,8 @@ export function mountPark(el, { mode = 'park', onSelect = () => {} } = {}) {
   controls.enableDamping = true; controls.maxPolarAngle = 1.22; controls.minPolarAngle = .25;
   controls.minDistance = trucks ? 3 : 4; controls.maxDistance = trucks ? 9 : 22;
   controls.target.set(trucks ? 0 : -.4, trucks ? .5 : 0, trucks ? 0 : .3);
-  controls.enablePan = !trucks; controls.autoRotate = trucks; controls.autoRotateSpeed = .6;
+  controls.enablePan = !trucks; controls.autoRotate = false;
+  if (trucks) { controls.minAzimuthAngle = -.9; controls.maxAzimuthAngle = .9; controls.maxDistance = 8; }
   if (!trucks) { // 地圖操作：單指／左鍵拖曳 = 移動畫面；雙指或右鍵 = 旋轉
     controls.screenSpacePanning = false;
     controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
@@ -322,6 +336,7 @@ export function mountPark(el, { mode = 'park', onSelect = () => {} } = {}) {
     const t = clock.getElapsedTime();
     pickables.forEach(o => { const s = o.userData.poi === hover ? 1.06 : 1; o.scale.lerp(tmp.set(s, s, s), .2); });
     if (!trucks) { controls.target.x = Math.max(-6, Math.min(5, controls.target.x)); controls.target.z = Math.max(-3, Math.min(4, controls.target.z)); }
+    if (scene.userData.foam) scene.userData.foam.forEach((f, i) => { f.position.z = -10.6 - i * .9 + Math.sin(t * .8 + i) * .25; f.material.opacity = .55 + .3 * Math.sin(t * .8 + i); });
     stepGlide(); controls.update(); renderer.render(scene, camera);
     const w = el.clientWidth, h = el.clientHeight;
     pins.forEach(({ b, v }) => { tmp.copy(v).project(camera); b.style.transform = `translate(${(tmp.x * .5 + .5) * w}px,${(-tmp.y * .5 + .5) * h}px)`; b.style.visibility = tmp.z < 1 ? 'visible' : 'hidden'; });
@@ -345,7 +360,7 @@ export function mountPark(el, { mode = 'park', onSelect = () => {} } = {}) {
   };
   if (!trucks) {
     const nav = document.createElement('div'); nav.className = 'pan';
-    nav.innerHTML = '<button type="button" data-d="-2.4" aria-label="往左移動">‹</button><button type="button" data-home aria-label="回到中心">⟲</button><button type="button" data-d="2.4" aria-label="往右移動">›</button>';
+    nav.innerHTML = '<button type="button" data-d="-2.4" aria-label="往左移動">‹</button><button type="button" data-home aria-label="回到中心"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button type="button" data-d="2.4" aria-label="往右移動">›</button>';
     nav.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; controls.autoRotate = false; b.dataset.home !== undefined ? moveTo(home.t.clone(), home.c.clone()) : panBy(+b.dataset.d); });
     el.appendChild(nav);
     el.tabIndex = 0;
