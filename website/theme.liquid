@@ -18,7 +18,7 @@
   {% endif %}
   {{ 'storefront.js' | global_asset_url | script_tag }}
   {{ 'base.css' | asset_url | stylesheet_tag }}
-  {% assign cpb = 'https://cdn.jsdelivr.net/gh/HKHENRYBOYAI/C.pause@9661b3678f9cef23aac2eef1e4a039418a80da84/website/' %}
+  {% assign cpb = 'https://cdn.jsdelivr.net/gh/HKHENRYBOYAI/C.pause@PENDING/website/' %}
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ cpb }}cp.css">
@@ -235,7 +235,7 @@
 @media(max-width:760px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts div:nth-child(2){border-right:0}}
 .menuimg{border-radius:20px;overflow:hidden;border:2px solid var(--pc-red);background:#fff}
 .menuimg img{width:100%}
-.trk{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:28px;align-items:start;margin-top:22px}
+.trk{margin-top:22px}
 .trk .side{background:#fff;border-radius:24px;padding:24px;border:2px solid var(--pc-sand);min-height:300px}
 .trk .side .empty{display:grid;place-items:center;text-align:center;min-height:260px;color:var(--pc-red);font-weight:700}
 .trk .side .empty img{width:110px;margin:0 auto 10px}
@@ -274,13 +274,10 @@
   <div class="wrap">
     <p class="kicker">兩台餐車</p>
     <h2>點一台餐車，看它賣什麼</h2>
-    <p>橘色那台賣吃的，灰色那台賣喝的。可以拖曳旋轉，直接點餐車或上面的標籤。</p>
+    <p>橘色那台賣吃的，灰色那台賣喝的。點餐車或上面的標籤，就會跳出菜單。</p>
     <div class="trk">
-      <div>
-        <div class="s3d" id="trucks"><div class="load">3D 餐車載入中…</div></div>
-        <div class="tabs"><button type="button" data-t="truck1" aria-pressed="false">餐車 1｜食物</button><button type="button" data-t="truck2" aria-pressed="false">餐車 2｜飲料</button></div>
-      </div>
-      <div class="side" id="menuSide" aria-live="polite"><div class="empty"><div>先點一台餐車吧</div></div></div>
+      <div class="s3d" id="trucks"><div class="load">3D 餐車載入中…</div></div>
+      <div class="tabs"><button type="button" data-t="truck1">餐車 1｜食物</button><button type="button" data-t="truck2">餐車 2｜飲料</button></div>
     </div>
   </div>
 </section>
@@ -291,18 +288,20 @@
   </div>
 </section>
 
+<div class="dlg" id="mdlg" hidden role="dialog" aria-modal="true"><div class="panel"><button class="x" type="button" aria-label="關閉">×</button><div class="body"></div></div></div>
+
 
 <script type="module">
 import { mountPark, menuHTML } from '{{ cpb }}park3d.js';
-const side = document.getElementById('menuSide'), el = document.getElementById('trucks');
+const el = document.getElementById('trucks'), dlg = document.getElementById('mdlg');
 let view;
 const show = id => {
   if (!id || !id.startsWith('truck')) return;
-  side.innerHTML = menuHTML(id);
-  document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === id));
+  dlg.querySelector('.body').innerHTML = menuHTML(id); dlg.hidden = false; dlg.querySelector('.x').focus();
   view && view.focus(id);
-  if (innerWidth < 900) side.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
+dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('.x')) dlg.hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') dlg.hidden = true; });
 try { el.querySelector('.load').remove(); view = mountPark(el, { mode: 'trucks', onSelect: show }); }
 catch (e) { el.innerHTML = '<div class="load">這個瀏覽器無法顯示 3D，請用下方按鈕看菜單。</div>'; }
 document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => show(b.dataset.t)));
@@ -339,7 +338,7 @@ document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', (
 <section class="band" style="padding-top:0">
   <div class="wrap mapgrid">
     <div>
-      <div class="s3dwrap"><div class="s3d" id="park"><div class="load">3D 園區載入中…</div></div><p class="hint">拖曳旋轉、滾輪或雙指縮放、右鍵拖曳平移。點標籤或餐車看說明。</p></div>
+      <div class="s3dwrap"><div class="s3d" id="park"><div class="load">3D 園區載入中…</div></div><p class="hint">用下方 ‹ › 左右移動，⟲ 回到中心；拖曳可以旋轉，滾輪或雙指縮放。點標籤或餐車看說明。</p></div>
       <div class="flatwrap" hidden id="flat"></div>
     </div>
     <aside>

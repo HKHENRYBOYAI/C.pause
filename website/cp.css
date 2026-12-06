@@ -116,6 +116,11 @@ body.coast .ft{background:var(--pc-red);color:#F7E9E6}
 .pin i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pc-red);color:#fff;font-size:13px}
 .pin:hover,.pin.on{background:var(--pc-red);color:#fff}.pin:hover i,.pin.on i{background:#fff;color:var(--pc-red)}
 @media(max-width:600px){.pin span{display:none}.pin{padding:3px}.pin.on span{display:inline}}
+/* 左右移動按鈕 */
+.pan{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;z-index:4}
+.pan button{width:48px;height:48px;border-radius:50%;border:2px solid var(--pc-red);background:#fff;color:var(--pc-red);font:900 26px/1 var(--sans);cursor:pointer;box-shadow:0 3px 10px rgba(58,22,20,.18)}
+.pan button:hover{background:var(--pc-red);color:#fff}
+.pan button[data-home]{font-size:20px}
 .hint{font-size:13px;opacity:.75;margin-top:10px}
 /* 菜單 */
 .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 32px}

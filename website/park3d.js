@@ -317,13 +317,38 @@ export function mountPark(el, { mode = 'park', onSelect = () => {} } = {}) {
     const t = clock.getElapsedTime();
     pickables.forEach(o => { const s = o.userData.poi === hover ? 1.06 : 1; o.scale.lerp(tmp.set(s, s, s), .2); });
     if (!trucks) { controls.target.x = Math.max(-6, Math.min(5, controls.target.x)); controls.target.z = Math.max(-3, Math.min(4, controls.target.z)); }
-    controls.update(); renderer.render(scene, camera);
+    stepGlide(); controls.update(); renderer.render(scene, camera);
     const w = el.clientWidth, h = el.clientHeight;
     pins.forEach(({ b, v }) => { tmp.copy(v).project(camera); b.style.transform = `translate(${(tmp.x * .5 + .5) * w}px,${(-tmp.y * .5 + .5) * h}px)`; b.style.visibility = tmp.z < 1 ? 'visible' : 'hidden'; });
     void t;
   });
 
+  // 左右移動（沿著畫面左右方向平移，動畫）
+  const home = { t: controls.target.clone(), c: camera.position.clone() };
+  let glide = null;
+  const moveTo = (t, c) => { glide = { t0: controls.target.clone(), c0: camera.position.clone(), t, c, k: 0 }; };
+  const panBy = d => {
+    const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0); right.y = 0; right.normalize().multiplyScalar(d);
+    const t = controls.target.clone().add(right);
+    t.x = Math.max(-6, Math.min(5, t.x)); t.z = Math.max(-3, Math.min(4, t.z));
+    moveTo(t, camera.position.clone().add(t.clone().sub(controls.target)));
+  };
+  const stepGlide = () => {
+    if (!glide) return; glide.k = Math.min(1, glide.k + .06); const e = 1 - (1 - glide.k) ** 3;
+    controls.target.lerpVectors(glide.t0, glide.t, e); camera.position.lerpVectors(glide.c0, glide.c, e);
+    if (glide.k >= 1) glide = null;
+  };
+  if (!trucks) {
+    const nav = document.createElement('div'); nav.className = 'pan';
+    nav.innerHTML = '<button type="button" data-d="-2.4" aria-label="往左移動">‹</button><button type="button" data-home aria-label="回到中心">⟲</button><button type="button" data-d="2.4" aria-label="往右移動">›</button>';
+    nav.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; controls.autoRotate = false; b.dataset.home !== undefined ? moveTo(home.t.clone(), home.c.clone()) : panBy(+b.dataset.d); });
+    el.appendChild(nav);
+    el.tabIndex = 0;
+    el.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { panBy(-2.4); e.preventDefault(); } if (e.key === 'ArrowRight') { panBy(2.4); e.preventDefault(); } });
+  }
+
   return {
+    pan: panBy,
     focus(id) { pins.forEach(p => p.b.classList.toggle('on', p.b.dataset.id === id)); },
     dispose() { renderer.setAnimationLoop(null); ro.disconnect(); io.disconnect(); renderer.dispose(); el.innerHTML = ''; },
   };
