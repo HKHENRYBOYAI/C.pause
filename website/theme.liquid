@@ -18,7 +18,7 @@
   {% endif %}
   {{ 'storefront.js' | global_asset_url | script_tag }}
   {{ 'base.css' | asset_url | stylesheet_tag }}
-  {% assign cpb = 'https://cdn.jsdelivr.net/gh/HKHENRYBOYAI/C.pause@9ed4e9f7d86ccdaaee511a10bf68524be2bb3ea1/website/' %}
+  {% assign cpb = 'https://cdn.jsdelivr.net/gh/HKHENRYBOYAI/C.pause@PENDING/website/' %}
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ cpb }}cp.css">
@@ -243,6 +243,12 @@
 .trk .tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--pc-red);background:transparent;color:var(--pc-red);font:700 15px var(--sans);cursor:pointer}
 .trk .tabs button[aria-pressed=true]{background:var(--pc-red);color:#fff}
 @media(max-width:900px){.trk{grid-template-columns:minmax(0,1fr)}}
+.howto{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:0;border:2px solid var(--pc-red);border-radius:24px;overflow:hidden;background:#fff}
+.howto .gmap{width:100%;height:100%;min-height:340px;border:0;display:block;background:var(--pc-sand)}
+.howto .tx{padding:clamp(24px,4vw,44px)}
+.howto h2{color:var(--pc-red)}
+.howto .addr{font-weight:700;font-size:18px}
+@media(max-width:820px){.howto{grid-template-columns:minmax(0,1fr)}.howto .gmap{min-height:280px}}
 .tomap{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;background:var(--pc-sand);border-radius:24px;padding:28px clamp(22px,4vw,44px)}
 .tomap h2{margin:0;color:var(--pc-red)}
 </style>
@@ -277,6 +283,21 @@
     <div class="trk">
       <div class="s3d" id="trucks"><div class="load">3D 餐車載入中…</div></div>
       <div class="tabs"><button type="button" data-t="truck1">餐車 1｜食物</button><button type="button" data-t="truck2">餐車 2｜飲料</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="howto">
+      <iframe class="gmap" src="https://maps.google.com/maps?q=22.94296,121.2786067&amp;z=16&amp;output=embed" title="海邊有刺 Google 地圖" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      <div class="tx">
+        <p class="kicker">怎麼來</p>
+        <h2>海邊有刺｜Prickly Coast</h2>
+        <p class="addr">95942 臺東縣東河鄉隆昌村七里橋</p>
+        <p>就在台東金樽的海岸邊，入口在路旁，車子可以直接開進園區停車場。</p>
+        <a class="btn" href="https://maps.app.goo.gl/xsDAEBdBJqXFHCjbA" target="_blank" rel="noopener">用 Google 地圖導航</a>
+      </div>
     </div>
   </div>
 </section>
@@ -323,6 +344,8 @@ document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', (
 .info{background:#fff;border-radius:20px;padding:20px;margin-top:14px;border:2px solid var(--pc-sand)}
 .info h3{color:var(--pc-red);margin-bottom:6px}
 .info p{margin:0 0 10px;font-size:15px}
+.navbtn{width:100%;justify-content:center;margin-top:14px}
+.addr2{font-size:14px;margin:8px 0 0;text-align:center}
 .flatwrap[hidden],.s3dwrap[hidden]{display:none}
 </style>
 
@@ -343,6 +366,8 @@ document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', (
     <aside>
       <ul class="legend" id="legend"></ul>
       <div class="info" id="info" aria-live="polite"><h3>點一個地點</h3><p>選左邊地圖上的標籤，或從清單挑一個。</p></div>
+      <a class="btn navbtn" href="https://maps.app.goo.gl/xsDAEBdBJqXFHCjbA" target="_blank" rel="noopener">用 Google 地圖導航</a>
+      <p class="addr2">95942 臺東縣東河鄉隆昌村七里橋</p>
     </aside>
   </div>
 </section>
@@ -360,7 +385,7 @@ let view;
 const openMenu = id => { mdlg.querySelector('.body').innerHTML = menuHTML(id); mdlg.hidden = false; mdlg.querySelector('.x').focus(); };
 const select = id => {
   const p = POIS.find(x => x.id === id); if (!p) return;
-  info.innerHTML = `<h3>${p.n}. ${p.name}</h3><p>${p.desc}</p>${p.menu ? `<button class="btn" type="button" data-menu="${p.id}">看${p.name.split('｜')[1]}菜單</button>` : ''}`;
+  info.innerHTML = `<h3>${p.n}. ${p.name}</h3><p>${p.desc}</p>${p.menu ? `<button class="btn" type="button" data-menu="${p.id}">看${p.name.split('｜')[1]}菜單</button>` : ''}${p.id === 'entrance' ? `<a class="btn" href="https://maps.app.goo.gl/xsDAEBdBJqXFHCjbA" target="_blank" rel="noopener">用 Google 地圖導航</a>` : ''}`;
   legend.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
   flat.querySelectorAll('.fpin').forEach(g => g.classList.toggle('on', g.dataset.id === id));
   view && view.focus(id);
@@ -388,7 +413,7 @@ document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', (
 </main>
 <footer class="ft"><div class="wrap cols">
 <div><img class="lg" src="{{ cpb }}assets/logo-cpause.png" alt="刺日談 C.Pause"><p>允許自己暫時停下來，找回安靜呼吸的節奏。</p></div>
-<div><h4>海邊有刺 園區</h4><p>台東金樽<br>每天 10:00–18:00<br>週一、週二公休<br>入園免費</p></div>
+<div><h4>海邊有刺 園區</h4><p><a href="https://maps.app.goo.gl/xsDAEBdBJqXFHCjbA" target="_blank" rel="noopener">95942 臺東縣東河鄉隆昌村七里橋</a><br>每天 10:00–18:00<br>週一、週二公休<br>入園免費</p></div>
 <div><h4>追蹤我們</h4><p><a href="https://www.instagram.com/c.pause_tw/">Instagram｜刺日談</a><br><a href="https://www.instagram.com/pricklycoast/">Instagram｜海邊有刺</a><br><a href="/legal/terms-of-service">服務條款</a>｜<a href="/legal/privacy-policy">隱私政策</a>｜<a href="/legal/refund-policy">退款政策</a></p></div>
 </div>
 <div class="law"><span>禁止酒駕</span><span>飲酒過量，有害健康</span></div>
