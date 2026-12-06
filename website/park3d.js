@@ -281,6 +281,11 @@ export function mountPark(el, { mode = 'park', onSelect = () => {} } = {}) {
   controls.minDistance = trucks ? 3 : 4; controls.maxDistance = trucks ? 9 : 22;
   controls.target.set(trucks ? 0 : -.4, trucks ? .5 : 0, trucks ? 0 : .3);
   controls.enablePan = !trucks; controls.autoRotate = trucks; controls.autoRotateSpeed = .6;
+  if (!trucks) { // 地圖操作：單指／左鍵拖曳 = 移動畫面；雙指或右鍵 = 旋轉
+    controls.screenSpacePanning = false;
+    controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+    controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
+  }
   controls.update();
 
   // HTML 標註

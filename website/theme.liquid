@@ -18,7 +18,7 @@
   {% endif %}
   {{ 'storefront.js' | global_asset_url | script_tag }}
   {{ 'base.css' | asset_url | stylesheet_tag }}
-  {% assign cpb = 'https://cdn.jsdelivr.net/gh/HKHENRYBOYAI/C.pause@f4dbd9b1de1ae265e2373e9a491edb8e1846dc7b/website/' %}
+  {% assign cpb = 'https://cdn.jsdelivr.net/gh/HKHENRYBOYAI/C.pause@PENDING/website/' %}
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ cpb }}cp.css">
@@ -338,7 +338,7 @@ document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', (
 <section class="band" style="padding-top:0">
   <div class="wrap mapgrid">
     <div>
-      <div class="s3dwrap"><div class="s3d" id="park"><div class="load">3D 園區載入中…</div></div><p class="hint">用下方 ‹ › 左右移動，⟲ 回到中心；拖曳可以旋轉，滾輪或雙指縮放。點標籤或餐車看說明。</p></div>
+      <div class="s3dwrap"><div class="s3d" id="park"><div class="load">3D 園區載入中…</div></div><p class="hint">單指（滑鼠左鍵）拖曳移動畫面；雙指（滑鼠右鍵）旋轉，滾輪或雙指縮放。下方 ‹ › 也可以左右移動，⟲ 回到中心。</p></div>
       <div class="flatwrap" hidden id="flat"></div>
     </div>
     <aside>
