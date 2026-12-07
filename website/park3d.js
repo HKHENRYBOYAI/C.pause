@@ -198,7 +198,8 @@ export function mountPark(el, { mode = 'park', onSelect = () => {} } = {}) {
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 10, bottom: -10 }); sun.shadow.bias = -.0005;
   scene.add(sun);
 
-  const pickables = [], anchors = {};
+  const pickables = [], anchors = {}, pins = [];
+  let layoutTrucks = null;
   const tag = (obj, id) => { obj.traverse(o => { o.userData.poi = id; }); pickables.push(obj); };
 
   if (trucks) {
@@ -217,12 +218,21 @@ export function mountPark(el, { mode = 'park', onSelect = () => {} } = {}) {
       if (z < -4.6 || (z > 2.2 && Math.abs(x) < 2.6)) continue;
       const c = cactus(.9 + rnd() * .9); c.position.set(x, 0, z); c.rotation.y = rnd() * 6; scene.add(c);
     }
-    const t1 = foodTruck(.3); t1.position.set(-1.55, 0, 0); t1.rotation.y = .12; shine(t1); scene.add(t1); tag(t1, 'truck1'); anchors.truck1 = [-1.55, 0];
-    const t2 = drinkTruck(.3); t2.position.set(1.65, 0, -.1); t2.rotation.y = -.14; shine(t2); scene.add(t2); tag(t2, 'truck2'); anchors.truck2 = [1.65, -.1];
+    const t1 = foodTruck(.3); shine(t1); scene.add(t1); tag(t1, 'truck1');
+    const t2 = drinkTruck(.3); shine(t2); scene.add(t2); tag(t2, 'truck2');
+    // 兩台車的擺法：寬螢幕並排靠近；手機（直式）前後錯開、斜放，畫面才塞得下
+    const LAY = { wide: { truck1: [-1.2, 0, .12], truck2: [1.3, -.1, -.14], cam: [0, 3.0, 7.2] },
+                  narrow: { truck1: [-.3, -.9, .42], truck2: [.5, .8, -.32], cam: [0, 3.7, 8.8] } };
+    let layKey = '';
+    layoutTrucks = narrow => {
+      const k = narrow ? 'narrow' : 'wide'; if (k === layKey) return; layKey = k; const L = LAY[k];
+      [[t1, 'truck1'], [t2, 'truck2']].forEach(([t, id]) => { const [x, z, r] = L[id]; t.position.set(x, 0, z); t.rotation.y = r; anchors[id] = [x, z]; });
+      pins.forEach(pn => { const a = anchors[pn.b.dataset.id]; if (a) { pn.v.x = a[0]; pn.v.z = a[1]; } });
+      camera.position.set(...L.cam); controls.target.set(0, .5, 0); controls.update();
+    };
     [[-2.6, -1.2], [2.7, -1.3], [-.1, -1.9], [3.2, .9], [-3.1, .8]].forEach(([x, z]) => { const p = palm(); p.position.set(x, 0, z); scene.add(p); });
     scene.add(picnic(0, 1.3, .2));
     ['#E3B23C', '#5BA4C7', '#D9622B', '#F4ECDF'].forEach((c, i) => scene.add(chair(-1.6 + i * 1.05, 1.5 + (i % 2) * .3, c)));
-    camera.position.set(0, 3.1, 7.6);
   } else {
     const forest = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), MAT.forest); forest.rotation.x = -Math.PI / 2; forest.position.y = -.02; forest.receiveShadow = true; scene.add(forest);
     const parkGeo = new THREE.ExtrudeGeometry(shape2D(PARK), { depth: .06, bevelEnabled: false });
@@ -297,9 +307,8 @@ export function mountPark(el, { mode = 'park', onSelect = () => {} } = {}) {
 
   // HTML 標註
   const layer = document.createElement('div'); layer.className = 'pins'; el.appendChild(layer);
-  const pins = [];
   POIS.filter(p => !trucks || p.menu).forEach(p => p.pts.forEach((pt, j) => {
-    const [x, z] = anchors[p.id] || W2(pt);
+    const [x, z] = anchors[p.id] || (trucks ? [0, 0] : W2(pt));
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pin'; b.dataset.id = p.id;
     b.innerHTML = `<i>${p.n}</i>${j ? '' : `<span>${trucks ? p.name + '｜點我看菜單' : p.name}</span>`}`; if (j) b.style.paddingRight = '3px'; b.title = p.name;
     b.addEventListener('click', () => onSelect(p.id));
@@ -319,7 +328,7 @@ export function mountPark(el, { mode = 'park', onSelect = () => {} } = {}) {
   renderer.domElement.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6) { const id = pick(e); if (id) onSelect(id); } down = null; });
   renderer.domElement.addEventListener('pointermove', e => { hover = pick(e); renderer.domElement.style.cursor = hover ? 'pointer' : ''; });
 
-  const resize = () => { const w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+  const resize = () => { const w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); if (layoutTrucks) layoutTrucks(w / Math.max(1, h) < 1); };
   const ro = new ResizeObserver(resize); ro.observe(el); resize();
 
   let visible = true; const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }); io.observe(el);
