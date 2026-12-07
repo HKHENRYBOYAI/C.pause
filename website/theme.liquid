@@ -18,9 +18,9 @@
   {% endif %}
   {{ 'storefront.js' | global_asset_url | script_tag }}
   {{ 'base.css' | asset_url | stylesheet_tag }}
-  {% assign cpb = 'https://cdn.jsdelivr.net/gh/HKHENRYBOYAI/C.pause@dbee7de4d2b32471a6d0d3ef2057f2693b3f113c/website/' %}
+  {% assign cpb = 'https://cdn.jsdelivr.net/gh/HKHENRYBOYAI/C.pause@PENDING/website/' %}
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ cpb }}cp.css">
   <script>window.CP_BASE = '{{ cpb }}';</script>
   {% app_snippet 'global/head' %}
@@ -243,6 +243,25 @@
 .trk .tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--pc-red);background:transparent;color:var(--pc-red);font:700 15px var(--sans);cursor:pointer}
 .trk .tabs button[aria-pressed=true]{background:var(--pc-red);color:#fff}
 @media(max-width:900px){.trk{grid-template-columns:minmax(0,1fr)}}
+.reviews .head{text-align:center;margin-bottom:22px}
+.reviews .script{font-family:Caveat,cursive;font-weight:500;font-size:26px;line-height:1;color:var(--pc-red);display:inline-block;transform:rotate(-5deg)}
+.reviews h2{font-size:clamp(22px,2.4vw,28px);color:var(--pc-red);margin:2px 0 6px}
+.reviews .score{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.reviews .score b{font:900 24px var(--serif);color:var(--pc-red)}
+.rstars{color:#E39A3B;letter-spacing:2px}
+.revs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;max-width:1040px;margin:0 auto}
+@media(max-width:980px){.revs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.revs{grid-template-columns:minmax(0,1fr)}}
+.rv{background:#fff;border:1.5px solid var(--pc-red);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.rv .top{background:var(--pc-red);color:var(--pc-cream);text-align:center;padding:12px 10px 10px}
+.rv .av{width:40px;height:40px;margin:0 auto 4px;border-radius:50%;display:grid;place-items:center;background:var(--pc-cream);color:var(--pc-red);font:900 17px var(--serif);border:2px solid #fff}
+.rv .nm{font:900 15px var(--serif)}
+.rv .when{font-size:12px;opacity:.8}
+.rv .body{padding:12px 14px 14px;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.rv .body p{margin:0;font-size:14px;line-height:1.7}
+.rv .rstars{text-align:center;font-size:14px}
+.reviews .more{text-align:center;margin-top:20px}
+.reviews .src{font-size:12px;opacity:.7;margin:8px auto 0}
 .howto{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:0;border:2px solid var(--pc-red);border-radius:24px;overflow:hidden;background:#fff}
 .howto .gmap{width:100%;height:100%;min-height:340px;border:0;display:block;background:var(--pc-sand)}
 .howto .tx{padding:clamp(24px,4vw,44px)}
@@ -284,6 +303,19 @@
       <div class="s3d" id="trucks"><div class="load">3D 餐車載入中…</div></div>
       <div class="tabs"><button type="button" data-t="truck1">餐車 1｜食物</button><button type="button" data-t="truck2">餐車 2｜飲料</button></div>
     </div>
+  </div>
+</section>
+
+<section class="band reviews" style="padding-top:24px">
+  <div class="wrap">
+    <div class="head">
+      <span class="script">what people say</span>
+      <h2>來過的人怎麼說</h2>
+      <div class="score"><b>4.9</b><span class="rstars">★★★★★</span><span>Google 評論 354 則</span></div>
+    </div>
+    <div class="revs"><article class="rv"><div class="top"><div class="av">N</div><div class="nm">Nicole H.</div><div class="when">3 個月前</div></div><div class="body"><p>很悠閒的地方，主人很貼心的打造一個仙人掌園，環境很好，餐飲很用心，難得這麼美麗的地方。</p><div class="rstars" aria-label="5 顆星">★★★★★</div></div></article><article class="rv"><div class="top"><div class="av">雅</div><div class="nm">雅蕾</div><div class="when">1 個月前</div></div><div class="body"><p>美景+好喝飲料，路途中休息一下的好地方，停車也很方便喔</p><div class="rstars" aria-label="5 顆星">★★★★★</div></div></article><article class="rv"><div class="top"><div class="av">A</div><div class="nm">Austen H.</div><div class="when">1 星期前</div></div><div class="body"><p>園區種植多種類仙人掌🌵，緊鄰海岸，園區有提供點心飲料購買，很舒適，海景很優美。</p><div class="rstars" aria-label="5 顆星">★★★★★</div></div></article><article class="rv"><div class="top"><div class="av">旅</div><div class="nm">旅行小藍</div><div class="when">2 個月前</div></div><div class="body"><p>免費參觀，也可以點個飲料或者餐點，找個好的位置放鬆心情看著太平洋，真是愜意啊！</p><div class="rstars" aria-label="5 顆星">★★★★★</div></div></article></div>
+    <div class="more"><a class="btn ghost" href="https://maps.app.goo.gl/xsDAEBdBJqXFHCjbA" target="_blank" rel="noopener">在 Google 地圖看更多評論</a>
+    <p class="src">評論節錄自 Google 地圖（2026 年 12 月）</p></div>
   </div>
 </section>
 
