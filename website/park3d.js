@@ -1,6 +1,8 @@
 // 海邊有刺 園區地圖：three.js 3D 園區、餐車菜單、平面地圖共用資料
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createTrailer1, createTrailer2 } from './trailers.js';
 
 /* ---------- 座標：以空拍標註圖（1600×1036 px）為準 ---------- */
 const W2 = ([px, py]) => [(px - 800) / 100, (py - 518) / 100];
@@ -135,27 +137,14 @@ function cactus(s = 1) {
   if (rnd() > .4) { const a = new THREE.Mesh(new THREE.CapsuleGeometry(.035 * s, .1 * s, 3, 6), mat); a.position.set(.08 * s, .22 * s, 0); g.add(a); }
   return g;
 }
-function airstream() { // 餐車 1：橘色食物車
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(.33, .9, 8, 20), MAT.silver);
-  body.rotation.z = Math.PI / 2; body.scale.set(1.15, 1, 1); body.position.y = .56; body.castShadow = true; g.add(body);
-  g.add(box(1.0, .26, .62, MAT.orange, 0, .36, 0));
-  g.add(box(.46, .2, .02, MAT.glass, .05, .62, .34));
-  const awn = box(.56, .02, .22, MAT.cream, .05, .78, .44); awn.rotation.x = .35; g.add(awn);
-  [-.3, .3].forEach(x => { const w = cyl(.1, .1, .08, MAT.dark, 12); w.rotation.x = Math.PI / 2; w.position.set(x * .6, .12, .3); g.add(w); });
-  const s = sign('食物', '#D9622B'); s.position.set(0, 1.12, 0); g.add(s);
-  return g;
+// 高細節餐車（公尺尺寸，依場景縮放）
+function foodTruck(S) { // 餐車 1：銀橘 Airstream（食物）
+  const g = new THREE.Group(); const t = createTrailer2(); t.userData.setLightsOn(false); t.scale.setScalar(S); g.add(t);
+  const s = sign('食物', '#D9622B'); s.position.set(0, 2.55 * S + .32, 0); g.add(s); return g;
 }
-function horsebox() { // 餐車 2：灰色飲料車
-  const g = new THREE.Group();
-  g.add(box(1.05, .52, .64, MAT.grey, 0, .5, 0));
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, 1.05, 16, 1, false, 0, Math.PI), MAT.grey);
-  top.rotation.set(0, 0, Math.PI / 2); top.position.y = .76; top.castShadow = true; g.add(top);
-  g.add(box(.3, .2, .02, MAT.glass, .2, .62, .33));
-  g.add(box(.12, .14, .16, MAT.cream, .5, .3, .18));
-  [-.18, .18].forEach(x => { const w = cyl(.1, .1, .08, MAT.dark, 12); w.rotation.x = Math.PI / 2; w.position.set(x, .12, .3); g.add(w); });
-  const s = sign('飲料', '#6F767C'); s.position.set(0, 1.25, 0); g.add(s);
-  return g;
+function drinkTruck(S) { // 餐車 2：鐵灰馬車（飲料）
+  const g = new THREE.Group(); const t = createTrailer1(); t.userData.setLightsOn(false); t.scale.setScalar(S); g.add(t);
+  const s = sign('飲料', '#6F767C'); s.position.set(0, 2.52 * S + .32, 0); g.add(s); return g;
 }
 function picnic(x, z, r = 0) {
   const g = new THREE.Group();
@@ -199,6 +188,10 @@ export function mountPark(el, { mode = 'park', onSelect = () => {} } = {}) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   el.appendChild(renderer.domElement);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envTex = pmrem.fromScene(new RoomEnvironment(), .04).texture; pmrem.dispose();
+  // 只有餐車用環境反射（銀色鋁皮才有光澤），其他物件維持原本的光線
+  const shine = g => g.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if ('envMap' in m) { m.envMap = envTex; m.envMapIntensity = .9; m.needsUpdate = true; } }); });
 
   scene.add(new THREE.HemisphereLight('#FFF7EA', '#7A8F6A', 1.3));
   const sun = new THREE.DirectionalLight('#FFF1DA', 2.2); sun.position.set(-6, 12, 6); sun.castShadow = true;
@@ -224,12 +217,12 @@ export function mountPark(el, { mode = 'park', onSelect = () => {} } = {}) {
       if (z < -4.6 || (z > 2.2 && Math.abs(x) < 2.6)) continue;
       const c = cactus(.9 + rnd() * .9); c.position.set(x, 0, z); c.rotation.y = rnd() * 6; scene.add(c);
     }
-    const t1 = airstream(); t1.position.set(-1.05, 0, 0); t1.rotation.y = .18; scene.add(t1); tag(t1, 'truck1'); anchors.truck1 = [-1.05, 0];
-    const t2 = horsebox(); t2.position.set(1.1, 0, -.1); t2.rotation.y = -.2; scene.add(t2); tag(t2, 'truck2'); anchors.truck2 = [1.1, -.1];
+    const t1 = foodTruck(.3); t1.position.set(-1.55, 0, 0); t1.rotation.y = .12; shine(t1); scene.add(t1); tag(t1, 'truck1'); anchors.truck1 = [-1.55, 0];
+    const t2 = drinkTruck(.3); t2.position.set(1.65, 0, -.1); t2.rotation.y = -.14; shine(t2); scene.add(t2); tag(t2, 'truck2'); anchors.truck2 = [1.65, -.1];
     [[-2.6, -1.2], [2.7, -1.3], [-.1, -1.9], [3.2, .9], [-3.1, .8]].forEach(([x, z]) => { const p = palm(); p.position.set(x, 0, z); scene.add(p); });
     scene.add(picnic(0, 1.3, .2));
     ['#E3B23C', '#5BA4C7', '#D9622B', '#F4ECDF'].forEach((c, i) => scene.add(chair(-1.6 + i * 1.05, 1.5 + (i % 2) * .3, c)));
-    camera.position.set(0, 2.9, 6.6);
+    camera.position.set(0, 3.1, 7.6);
   } else {
     const forest = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), MAT.forest); forest.rotation.x = -Math.PI / 2; forest.position.y = -.02; forest.receiveShadow = true; scene.add(forest);
     const parkGeo = new THREE.ExtrudeGeometry(shape2D(PARK), { depth: .06, bevelEnabled: false });
@@ -263,8 +256,8 @@ export function mountPark(el, { mode = 'park', onSelect = () => {} } = {}) {
     }
     const P = id => W2(POIS.find(p => p.id === id).pts[0]);
     const add = (obj, [x, z], r = 0, id) => { obj.position.set(x, .06, z); obj.rotation.y = r; scene.add(obj); if (id) tag(obj, id); return obj; };
-    add(airstream(), P('truck1'), .25, 'truck1');
-    add(horsebox(), P('truck2'), -.15, 'truck2');
+    shine(add(foodTruck(.26), P('truck1'), .25, 'truck1'));
+    shine(add(drinkTruck(.26), P('truck2'), -.15, 'truck2'));
     add(tent(), P('shade'), .3);
     add(toilet(), P('toilet'), -.1);
     POIS.find(p => p.id === 'photo').pts.forEach((pt, i) => add(photoFrame(), W2(pt), i ? -.6 : .1));
@@ -294,7 +287,7 @@ export function mountPark(el, { mode = 'park', onSelect = () => {} } = {}) {
   controls.minDistance = trucks ? 3 : 4; controls.maxDistance = trucks ? 9 : 22;
   controls.target.set(trucks ? 0 : -.4, trucks ? .5 : 0, trucks ? 0 : .3);
   controls.enablePan = !trucks; controls.autoRotate = false;
-  if (trucks) { controls.minAzimuthAngle = -.9; controls.maxAzimuthAngle = .9; controls.maxDistance = 8; }
+  if (trucks) { controls.minAzimuthAngle = -.9; controls.maxAzimuthAngle = .9; controls.maxDistance = 10; }
   if (!trucks) { // 地圖操作：單指／左鍵拖曳 = 移動畫面；雙指或右鍵 = 旋轉
     controls.screenSpacePanning = false;
     controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
