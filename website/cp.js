@@ -42,16 +42,16 @@ function burst(n = 14, R = 50, r = 31) {
 const P = [
   { id:'ci', zh:'刺｜仙人掌原酒', en:'CACTUS SPIRIT', img:BASE+'assets/bottle-ci.png', c:'#51B3BC', t:'#2A8D98',
     line:'乾爽俐落，尾韻醇厚。',
-    body:'100% 仙人掌蒸餾，保留植物本身的清新氣息。入口乾爽俐落，層次慢慢展開，最後停在醇厚的尾韻。',
+    body:'100% 仙人掌直接蒸餾，保留植物本身的清新氣息。入口乾爽俐落，層次慢慢展開，最後停在醇厚的尾韻。',
     notes:['乾爽','植物清香','層次豐富','醇厚尾韻'], how:'純飲、加冰，或當作調酒基酒。' },
   { id:'hai', zh:'海｜青梅 × 仙人掌酒', en:'PLUM & CACTUS LIQUOR', img:BASE+'assets/bottle-hai.png', c:'#6CC24A', t:'#3F8F2C',
     line:'酸甜之間，是青梅的餘韻。',
-    body:'仙人掌原酒遇上台灣青梅，果酸把酒體提亮，留下乾淨的酸甜感，像海風吹過來的那一下。',
-    notes:['台灣青梅','微酸','清爽果香'], how:'加冰最順，也可以兌氣泡水。' },
+    body:'仙人掌原酒加入 2% 東和青梅酒勾兌，果酸把酒體提亮，留下乾淨的酸甜感，像海風吹過來的那一下。',
+    notes:['東和青梅','微酸','清爽果香'], how:'加冰最順，也可以兌氣泡水。' },
   { id:'lang', zh:'浪｜紅烏龍 × 仙人掌酒', en:'RED OOLONG & CACTUS LIQUOR', img:BASE+'assets/bottle-oolong.png', c:'#1F6F8B', t:'#1F6F8B',
-    line:'焙火茶香，像傍晚退去的浪。',
-    body:'仙人掌原酒遇上台東紅烏龍，焙火蜜香與熟果感包住俐落的酒體，喝完嘴裡還留著一抹溫溫的茶韻。',
-    notes:['焙火','蜜香','熟果','茶韻'], how:'純飲或加冰，慢慢喝。' },
+    line:'紅烏龍清香，像傍晚退去的浪。',
+    body:'仙人掌原酒遇上台東鹿野紅烏龍，浸泡後再二次蒸餾，紅烏龍清香包住順滑的酒體，喝完嘴裡還留著一抹溫溫的茶韻。',
+    notes:['清香','順滑','茶韻'], how:'純飲或加冰，慢慢喝。' },
 ];
 const ABV = '40% ABV';
 
@@ -78,6 +78,7 @@ if (dlg) {
           <p class="kicker" style="color:${p.t}">${p.en}</p>
           <h2 style="color:${p.t}">${p.zh}</h2>
           <p><strong>${ABV}｜仙人掌蒸餾酒</strong></p>
+          <p>容量：700 ml／300 ml／200 ml</p>
           <p>${p.body}</p>
           <p class="tags">${p.notes.map(n => `<span>${n}</span>`).join('')}</p>
           <p><strong>建議喝法：</strong>${p.how}</p>
